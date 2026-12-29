@@ -1,0 +1,436 @@
+.welt {
+  --atom: #c66bb8;
+  --wasser: #2b9fc4;
+  --bio: #7f9a2c;
+  --oel: #a9aab6;
+  --rand: clamp(1.25rem, 3vw, 2.75rem);
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
+#globus {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 1.2s;
+}
+
+#globus[data-bereit] {
+  opacity: 1;
+}
+
+#globus:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--perle);
+}
+
+/* ---- Kopf ---- */
+
+/* Dunkelt die Ecken ab, damit die Schrift auch vor hellen Ländern lesbar bleibt. */
+.welt main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30rem 15rem at 0 0, rgb(7 8 13 / 0.85) 35%, transparent),
+    radial-gradient(ellipse 28rem 14rem at 0 100%, rgb(7 8 13 / 0.85) 35%, transparent);
+  pointer-events: none;
+}
+
+.weltkopf {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(var(--rand) * 0.8) var(--rand);
+  pointer-events: none;
+}
+
+.weltkopf h1 {
+  font-size: clamp(2.6rem, 6vw, 5.5rem);
+}
+
+.weltkopf p {
+  margin-top: 0.5rem;
+  color: #c3c4ce;
+}
+
+.weltkopf button {
+  flex: none;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--linie);
+  background: rgb(7 8 13 / 0.6);
+  font-weight: 500;
+  pointer-events: auto;
+}
+
+.weltkopf button:hover,
+.weltkopf button[aria-expanded="true"] {
+  background: var(--perle);
+  color: var(--nacht);
+}
+
+/* ---- Bretter: Land und Liste ---- */
+
+.brett {
+  position: fixed;
+  top: 6rem;
+  right: var(--rand);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  width: min(23rem, 40vw);
+  max-height: calc(100dvh - 7.5rem);
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--linie);
+  background: rgb(10 12 19 / 0.88);
+  scrollbar-width: thin;
+  animation: herein 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes herein {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.brettkopf {
+  position: sticky;
+  top: -1.25rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -1.25rem -1.5rem 0;
+  padding: 1.1rem 1.5rem 0.6rem;
+  background: #0a0c13;
+}
+
+.brettkopf h2 {
+  font: 400 1.9rem/1.1 "Bodoni Moda Variable", serif;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+
+.zu {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: -0.75rem;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.landzahl {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  line-height: 1.35;
+}
+
+.landzahl strong {
+  flex: none;
+  font-size: 3.1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.weltbalken {
+  display: flex;
+  gap: 2px;
+  height: 1.1rem;
+}
+
+.weltbalken i {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.welt table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.welt :is(th, td) {
+  padding: 0.28rem 0;
+  font-weight: 400;
+  text-align: right;
+}
+
+.welt th:first-child {
+  text-align: left;
+}
+
+.welt thead th {
+  color: var(--leise);
+  font-size: 0.8125rem;
+}
+
+.welt td {
+  width: 4.6rem;
+}
+
+.welt thead th {
+  white-space: nowrap;
+}
+
+.welt tfoot :is(th, td) {
+  border-top: 1px solid var(--linie);
+}
+
+.welt th i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.6rem;
+}
+
+i.atom { background: var(--atom); }
+i.sonne { background: var(--sonne); }
+i.wasser { background: var(--wasser); }
+i.bio { background: var(--bio); }
+i.wind { background: var(--wind); }
+i.kohle { background: var(--kohle); }
+i.gas { background: var(--gas); }
+i.oel { background: var(--oel); }
+
+.monate {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.monate figcaption {
+  font-size: 0.9375rem;
+}
+
+.monate svg {
+  display: block;
+  width: 100%;
+}
+
+.monate .leer {
+  fill: rgb(241 236 226 / 0.07);
+}
+
+.enden {
+  display: flex;
+  justify-content: space-between;
+  color: var(--leise);
+  font-size: 0.8125rem;
+}
+
+.flugknopf {
+  padding: 0.7rem 1rem;
+  background: var(--perle);
+  color: var(--nacht);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+
+.flugknopf:hover {
+  background: #fff;
+}
+
+#inhalt {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ---- Liste ---- */
+
+#suche {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--linie);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+#suche::placeholder {
+  color: var(--leise);
+}
+
+#treffer {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#treffer button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgb(241 236 226 / 0.08);
+  text-align: left;
+}
+
+#treffer button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#treffer i {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+#treffer span {
+  flex: 1;
+}
+
+#treffer b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Hinweis, Skala und Fuß ---- */
+
+.hinweis {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--linie);
+  background: rgb(10 12 19 / 0.92);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.weltmeldung {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(24rem, 80vw);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.skala {
+  position: fixed;
+  bottom: calc(var(--rand) + 2.2rem);
+  left: var(--rand);
+  display: grid;
+  gap: 0.4rem;
+  width: 15rem;
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+#farbband {
+  height: 0.5rem;
+}
+
+.weltfuss {
+  display: block;
+  position: fixed;
+  bottom: calc(var(--rand) * 0.7);
+  left: var(--rand);
+  z-index: 3;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.weltfuss details {
+  padding: 0;
+  border: 0;
+}
+
+.weltfuss summary {
+  padding-block: 0.3rem;
+  cursor: pointer;
+}
+
+.weltfuss details[open] > div {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  display: grid;
+  gap: 0.6rem;
+  overflow-y: auto;
+  width: min(30rem, calc(100vw - 2 * var(--rand)));
+  max-height: 60dvh;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--linie);
+  background: #0a0c13;
+}
+
+/* ---- Schmale und niedrige Fenster ---- */
+
+@media (max-width: 44rem), (max-aspect-ratio: 1/1) {
+  .brett {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 56dvh;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+  }
+
+  /* Liegt unten ein Brett, ist für Skala und Quellen kein Platz. */
+  main:has(.brett:not([hidden])) .skala,
+  main:has(.brett:not([hidden])) ~ .weltfuss {
+    visibility: hidden;
+  }
+
+  /* Der Globus ist dann nur noch oben zu sehen, dort soll keine Schrift liegen. */
+  .weltkopf:has(~ main .brett:not([hidden])) > * {
+    visibility: hidden;
+  }
+
+  .weltfuss {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .skala {
+    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 34rem) {
+  .brett {
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .weltkopf:has(~ main .brett:not([hidden])) button {
+    visibility: hidden;
+  }
+
+  .weltkopf h1 {
+    font-size: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brett {
+    animation: none;
+  }
+
+  #globus {
+    transition: none;
+  }
+}

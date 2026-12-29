@@ -1,0 +1,229 @@
+import "@fontsource-variable/bodoni-moda";
+import "@fontsource-variable/hanken-grotesk";
+import "../style.css";
+import "./welt.css";
+import type { Topology } from "topojson-specification";
+import { prozent } from "../format.ts";
+import { html } from "../svg.ts";
+import { alsCss, farbeFuer, verlauf } from "./farbe.ts";
+import type { Globus } from "./globus.ts";
+import { leseGrenzen, leseLaender, type Land } from "./karte.ts";
+import { Rollart, Zugtempo } from "./steuerung.ts";
+import { sauberAnteil, type Weltstrom } from "./strom.ts";
+import { suche } from "./suche.ts";
+import { baueTafel } from "./tafel.ts";
+
+const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
+const leinwand = $<HTMLCanvasElement>("globus");
+
+let globus: Globus | null = null;
+let laender: Land[] = [];
+let strom: Weltstrom = { stand: "", laender: {} };
+let gewaehlt: Land | null = null;
+const anteile = new Map<string, number>();
+
+// ---- Land wählen ----
+
+const schmal = matchMedia("(max-width: 44rem), (max-aspect-ratio: 1/1)");
+
+/** Liegt eine Tafel offen, rückt der Globus in den freien Teil des Fensters. */
+function ordne() {
+  const offen = [$("tafel"), $("liste")].find((brett) => !brett.hidden);
+  if (!offen) return globus?.rueckeZurSeite(0, 0);
+  const kasten = offen.getBoundingClientRect();
+  if (schmal.matches) globus?.rueckeZurSeite(0, (kasten.height / innerHeight) * 0.42);
+  else globus?.rueckeZurSeite((kasten.width / innerWidth) * 0.5, 0);
+}
+
+function waehle(land: Land | null, dorthin: boolean) {
+  gewaehlt = land;
+  oeffneListe(false);
+  $("tafel").hidden = !land;
+  if (land) {
+    $("landname").textContent = land.name;
+    $("inhalt").replaceChildren(...baueTafel(land.id, strom.laender[land.id], new Date().getFullYear()));
+    $("tafel").scrollTop = 0;
+  }
+  history.replaceState(null, "", land ? `#${land.id}` : location.pathname + location.search);
+  zeigeHinweis(null);
+  globus?.waehle(land, dorthin);
+  ordne();
+}
+
+/** Der Link kann auf ein Land zeigen, zum Beispiel `#NOR`. */
+const ausAdresse = () => laender.find((land) => land.id === location.hash.slice(1).toUpperCase()) ?? null;
+addEventListener("hashchange", () => waehle(ausAdresse(), true));
+
+// ---- Liste und Suche ----
+
+function oeffneListe(offen: boolean) {
+  $("liste").hidden = !offen;
+  $("listenknopf").setAttribute("aria-expanded", String(offen));
+  if (!offen) return;
+  $("tafel").hidden = true;
+  $<HTMLInputElement>("suche").value = "";
+  zeigeTreffer();
+  // Am Handy würde die Tastatur sofort die halbe Liste verdecken.
+  if (!schmal.matches) $("suche").focus();
+  $("liste").scrollTop = 0;
+}
+
+function zeigeTreffer() {
+  const treffer = suche(laender.filter((land) => anteile.has(land.id)), $<HTMLInputElement>("suche").value);
+  $("treffer").replaceChildren(
+    ...treffer.map((land) => {
+      const anteil = anteile.get(land.id)!;
+      const punkt = html("i", {});
+      punkt.style.background = alsCss(farbeFuer(anteil));
+      const knopf = html("button", { type: "button" }, punkt, html("span", {}, land.name), html("b", {}, prozent(anteil)));
+      knopf.addEventListener("click", () => {
+        waehle(land, true);
+        $("landname").focus({ preventScroll: true });
+      });
+      return html("li", {}, knopf);
+    }),
+  );
+  if (!treffer.length) $("treffer").append(html("li", { class: "leise" }, "Kein Land gefunden."));
+}
+
+$("listenknopf").addEventListener("click", () => {
+  const offen = $("liste").hidden;
+  if (offen) waehle(null, false);
+  oeffneListe(offen);
+  ordne();
+});
+$("suche").addEventListener("input", zeigeTreffer);
+$("suche").addEventListener("keydown", (e) => e.key === "Enter" && $("treffer").querySelector("button")?.click());
+
+function schliesse() {
+  const warListe = !$("liste").hidden;
+  waehle(null, false);
+  (warListe ? $("listenknopf") : leinwand).focus({ preventScroll: true });
+}
+for (const knopf of document.querySelectorAll("[data-zu]")) knopf.addEventListener("click", schliesse);
+addEventListener("keydown", (e) => e.key === "Escape" && (gewaehlt || !$("liste").hidden) && schliesse());
+
+// ---- Maus, Finger und Tasten ----
+
+const finger = new Map<number, { x: number; y: number }>();
+const zugtempo = new Zugtempo();
+const rollart = new Rollart();
+let gezogen = 0;
+const spanne = () => {
+  const [a, b] = [...finger.values()];
+  return Math.hypot(a.x - b.x, a.y - b.y);
+};
+const landUnter = (e: PointerEvent) => globus?.landBei((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2) ?? null;
+
+function zeigeHinweis(land: Land | null, x = 0, y = 0) {
+  const hinweis = $("hinweis");
+  hinweis.hidden = !land;
+  leinwand.style.cursor = land ? "pointer" : "";
+  globus?.zeige(land);
+  if (!land) return;
+  const anteil = anteile.get(land.id);
+  hinweis.textContent = `${land.name} · ${anteil === undefined ? "keine Daten" : prozent(anteil)}`;
+  // Am rechten Rand steht der Hinweis links von der Maus.
+  hinweis.style.transform = `translate(${x}px, ${y}px) translate(${x > innerWidth - 240 ? "calc(-100% - 14px)" : "14px"}, 14px)`;
+}
+
+leinwand.addEventListener("pointerdown", (e) => {
+  leinwand.setPointerCapture(e.pointerId);
+  finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  zugtempo.beginne();
+  // Wer den drehenden Globus antippt, will ihn anhalten und kein Land wählen.
+  gezogen = finger.size > 1 || globus?.halteAn() ? 99 : 0;
+});
+leinwand.addEventListener("pointermove", (e) => {
+  const vorher = finger.get(e.pointerId);
+  if (!vorher) {
+    if (e.pointerType === "mouse") zeigeHinweis(landUnter(e), e.clientX, e.clientY);
+    return;
+  }
+  const alt = finger.size === 2 ? spanne() : 0;
+  finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (finger.size === 2) return globus?.zoome(alt / Math.max(1, spanne()));
+  const [dx, dy] = [e.clientX - vorher.x, e.clientY - vorher.y];
+  gezogen += Math.abs(dx) + Math.abs(dy);
+  zugtempo.merke(dx, dy, e.timeStamp);
+  if (gezogen >= 6) zeigeHinweis(null);
+  globus?.drehe(dx, dy);
+});
+const loslassen = (e: PointerEvent) => {
+  if (e.type === "pointerup" && gezogen < 6) waehle(landUnter(e), true);
+  finger.delete(e.pointerId);
+  if (e.type === "pointerup" && !finger.size && gezogen >= 6) globus?.wirf(...zugtempo.beim(e.timeStamp));
+  zugtempo.beginne();
+};
+leinwand.addEventListener("pointerup", loslassen);
+leinwand.addEventListener("pointercancel", loslassen);
+leinwand.addEventListener("pointerleave", () => zeigeHinweis(null));
+leinwand.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (rollart.erkenne(e) === "drehen") return globus?.drehe(-e.deltaX, -e.deltaY);
+  // Manche Mäuse melden Zeilen statt Bildpunkte. Beim Auseinanderziehen zweier Finger sind die Schritte viel kleiner.
+  const weit = e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 0.01 : 0.0014);
+  globus?.zoome(Math.exp(Math.max(-0.17, Math.min(0.17, weit))));
+}, { passive: false });
+
+// Safari meldet das Auseinanderziehen auf dem Touchpad mit eigenen Ereignissen. Am iPhone zählen schon die Finger oben.
+let spreizung = 1;
+for (const art of ["gesturestart", "gesturechange"])
+  leinwand.addEventListener(art, (e) => {
+    e.preventDefault();
+    const { scale } = e as Event & { scale: number };
+    if (art === "gesturechange" && !finger.size) globus?.zoome(spreizung / scale);
+    spreizung = scale;
+  }, { passive: false });
+
+leinwand.addEventListener("keydown", (e) => {
+  const richtung: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  if (e.key in richtung) globus?.drehe(richtung[e.key][0] * 45, richtung[e.key][1] * 45);
+  else if (e.key === "-") globus?.zoome(1.25);
+  else if (e.key === "+") globus?.zoome(0.8);
+  else if (e.key === "Enter" && globus) waehle(globus.mitte, true);
+  else return;
+  e.preventDefault();
+});
+addEventListener("resize", ordne);
+
+// ---- Laden ----
+
+async function lade<T>(pfad: string): Promise<T> {
+  const antwort = await fetch(pfad, { cache: "no-cache" });
+  if (!antwort.ok) throw new Error(`${pfad}: Status ${antwort.status}`);
+  return (await antwort.json()) as T;
+}
+
+function melde(text: string) {
+  $("meldung").textContent = text;
+  $("meldung").hidden = false;
+}
+
+async function starte() {
+  let topologie: Topology;
+  try {
+    [strom, topologie] = await Promise.all([lade<Weltstrom>("./daten/welt.json"), lade<Topology>("./karte/laender.json")]);
+  } catch (fehler) {
+    console.warn(fehler);
+    return melde("Die Daten konnten nicht geladen werden. Bitte lade die Seite neu.");
+  }
+  laender = leseLaender(topologie);
+  for (const [id, land] of Object.entries(strom.laender)) anteile.set(id, sauberAnteil(land.twh));
+  $("stand").textContent = `Stand ${new Date(strom.stand).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`;
+  $("farbband").style.background = verlauf;
+  $("skala").hidden = false;
+  try {
+    const { Globus } = await import("./globus.ts");
+    globus = new Globus(leinwand, laender, leseGrenzen(topologie), anteile);
+    leinwand.dataset.bereit = "";
+  } catch (fehler) {
+    // Ohne WebGL bleibt die Liste, darin steht alles.
+    console.warn("Der Globus kann hier nicht gezeichnet werden.", fehler);
+    leinwand.hidden = true;
+    melde("Der Globus braucht WebGL 2. Alle Zahlen stehen unter „Alle Länder“.");
+  }
+  const land = ausAdresse();
+  if (land) waehle(land, true);
+}
+void starte();

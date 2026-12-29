@@ -8,7 +8,7 @@ const speicher = new Map<string, Promise<Tabelle>>();
 
 async function lade<T>(name: string): Promise<T> {
   // "no-cache" fragt nach, ob es eine neue Fassung gibt, und nutzt sonst die gespeicherte.
-  const antwort = await fetch(`./daten/${name}.json`, { cache: "no-cache" });
+  const antwort = await fetch(`../daten/${name}.json`, { cache: "no-cache" });
   if (!antwort.ok) throw new Error(`${name}: Status ${antwort.status}`);
   return (await antwort.json()) as T;
 }
