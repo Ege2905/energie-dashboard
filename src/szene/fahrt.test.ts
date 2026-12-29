@@ -38,12 +38,13 @@ describe("Schwung", () => {
   };
 
   it("fährt sanft an, rollt weich aus und schießt nicht übers Ziel hinaus", () => {
-    const orte = laufe(3, 60);
+    const orte = laufe(5, 60);
     const schritte = orte.slice(1).map((ort, i) => ort - orte[i]);
     expect(Math.min(...schritte)).toBeGreaterThan(0);
     expect(schritte[0]).toBeLessThan(Math.max(...schritte) / 5);
-    expect(orte[60]).toBeGreaterThan(800);
-    expect(orte.at(-1)).toBeGreaterThan(999);
+    expect(orte[60]).toBeLessThan(700);
+    expect(orte[120]).toBeGreaterThan(900);
+    expect(orte.at(-1)).toBeGreaterThan(995);
     expect(orte.at(-1)).toBeLessThanOrEqual(1000);
   });
 

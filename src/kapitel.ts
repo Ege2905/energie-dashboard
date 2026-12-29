@@ -106,23 +106,27 @@ export class Kapitel {
   }
 
   private scrolle() {
-    const fortschritt = this.teile.map((teil, i) => {
-      // Ist eine Tafel höher als das Fenster, scrollt sie erst bis unten und bleibt dann stehen.
-      this.tafeln[i].style.top = `${Math.min(0, innerHeight - this.tafeln[i].offsetHeight)}px`;
-      return strecke(this.lauf.ort, teil.offsetTop, teil.offsetTop + teil.offsetHeight);
-    });
+    // Ist eine Tafel höher als das Fenster, scrollt sie erst bis unten und bleibt dann stehen.
+    for (const tafel of this.tafeln) tafel.style.top = `${Math.min(0, innerHeight - tafel.offsetHeight)}px`;
+    const weitBei = (ort: number) => this.teile.map((teil) => strecke(ort, teil.offsetTop, teil.offsetTop + teil.offsetHeight));
+    const fortschritt = weitBei(this.lauf.ort);
+    const gescrollt = weitBei(scrollY);
     this.stelle = fortschritt.reduce((summe, p) => summe + p, 0);
 
-    const [auftakt, wind, sonne, mix] = fortschritt;
+    const [, wind, sonne, mix] = fortschritt;
     const fest = this.ruhig.matches || document.body.classList.contains("ohne-bild");
-    const setze = (i: number, sichtbar: number) => {
+    const sichtbarkeit = [
+      (p: number) => 1 - weich(strecke(p, 0.06, 0.34)),
+      (p: number) => weich(strecke(p, 0.1, 0.24)) * (1 - weich(strecke(p, 0.7, 0.86))),
+      (p: number) => weich(strecke(p, 0.1, 0.24)) * (1 - weich(strecke(p, 0.7, 0.86))),
+      (p: number) => weich(strecke(p, 0.06, 0.2)),
+    ];
+    sichtbarkeit.forEach((wert, i) => {
+      // Die Tafel selbst scrollt ohne Schwung. Sie muss weg sein, bevor sie sich löst, sonst sieht man ihre Kante.
+      const sichtbar = Math.min(wert(fortschritt[i]), wert(gescrollt[i]));
       this.tafeln[i].style.opacity = fest ? "1" : sichtbar.toFixed(3);
       this.tafeln[i].inert = !fest && sichtbar < 0.05 && i > 0;
-    };
-    setze(0, 1 - weich(strecke(auftakt, 0.06, 0.34)));
-    setze(1, weich(strecke(wind, 0.1, 0.24)) * (1 - weich(strecke(wind, 0.7, 0.86))));
-    setze(2, weich(strecke(sonne, 0.1, 0.24)) * (1 - weich(strecke(sonne, 0.7, 0.86))));
-    setze(3, weich(strecke(mix, 0.06, 0.2)));
+    });
     this.wind.enthuelle(fest ? 1 : strecke(wind, 0.2, 0.62));
     this.sonne.enthuelle(fest ? 1 : strecke(sonne, 0.2, 0.62));
     if (mix > 0) this.laufe(this.zeitlauf(mix));
