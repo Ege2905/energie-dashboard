@@ -35,6 +35,9 @@ jobs:
       # Dieser Teil darf ins Repository schreiben. Deshalb dürfen Pakete beim Installieren nichts ausführen.
       - run: npm ci --ignore-scripts
       - run: npm run daten
+      # Fällt Ember aus, sollen die deutschen Daten trotzdem neu werden.
+      - run: npm run welt
+        continue-on-error: true
       # Fehlerhafte Daten werden nicht gespeichert, dann bleibt die Seite beim alten Stand.
       - run: npm test
       - name: Neue Daten speichern

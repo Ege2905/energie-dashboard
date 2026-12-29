@@ -2,9 +2,9 @@
 
 ## In 30 Sekunden
 
-Das Dashboard zeigt, woher der deutsche Strom kommt und wie das Wetter ihn verändert. Viermal am Tag holt ein Skript bei GitHub neue Daten, prüft sie und speichert sie als Dateien. Die Webseite liest nur diese Dateien. Deshalb braucht sie keinen eigenen Server, kostet nichts und läuft weiter, wenn eine Quelle ausfällt.
+Die Startseite ist ein Globus. Jedes Land leuchtet je nachdem, wie viel Strom dort ohne Kohle, Öl und Gas entsteht. Von Deutschland aus kommt man zu einer zweiten Seite, die Stunde für Stunde zeigt, woher der Strom kommt und wie das Wetter ihn verändert. Viermal am Tag holt ein Skript bei GitHub neue Daten, prüft sie und speichert sie als Dateien. Die Webseite liest nur diese Dateien. Deshalb braucht sie keinen eigenen Server, kostet nichts und läuft weiter, wenn eine Quelle ausfällt.
 
-Im Hintergrund liegt eine 3D-Landschaft. Scrollen bewegt die Kamera, und die Daten steuern Wind, Sonne, Wolken, Regen, Schnee und Dampf.
+Im Hintergrund der Deutschlandseite liegt eine 3D-Landschaft. Scrollen bewegt die Kamera, und die Daten steuern Wind, Sonne, Wolken, Regen, Schnee und Dampf.
 
 ## Der Weg der Daten
 
@@ -43,7 +43,44 @@ Den Ablauf beschreibt `.github/workflows/pruefen-und-veroeffentlichen.yml`.
 
 Der Ordner `src/daten` zeichnet nichts. Das Skript bei GitHub und die Webseite benutzen denselben Code daraus.
 
-## Die Daten
+### Der Globus
+
+| Datei | Aufgabe |
+|---|---|
+| `skripte/welt-holen.ts` | Holt die Dateien von Ember, wenn sie sich geändert haben |
+| `src/welt/strom.ts` | Liest die Dateien und zählt zwölf Monate zusammen |
+| `src/welt/karte.ts` | Ländergrenzen: Welches Land liegt hier, und wo kommen Lichtpunkte hin? |
+| `src/welt/globus.ts` | Zeichnet die Kugel und bewegt die Kamera |
+| `src/welt/farbe.ts` | Farbskala von Orange nach Türkis |
+| `src/welt/steuerung.ts` | Schwung, und ob gerade ein Mausrad oder ein Touchpad benutzt wird |
+| `src/welt/tafel.ts`, `suche.ts` | Tafel zu einem Land und Suche |
+| `src/welt/main.ts` | Verbindet alles mit Maus, Fingern und Tasten |
+
+## Der Globus
+
+### Die Daten von Ember
+
+Ember ist eine Organisation, die Stromdaten aus vielen Ländern sammelt und vereinheitlicht. Sie erneuert ihre Dateien ungefähr zweimal im Monat. Mein Skript fragt viermal am Tag nur nach dem Datum der Dateien und lädt sie erst, wenn es neu ist. Aus rund 46 MB werden 23 KB.
+
+### Warum zwölf Monate?
+
+Ein einzelner Monat wäre unfair: Im Juli scheint in Deutschland viel Sonne, in Australien ist dann Winter. Zwölf Monate enthalten überall jede Jahreszeit einmal. 85 Länder haben vollständige Monatswerte. Fehlt ein Monat oder eine wichtige Quelle, nehme ich das letzte Jahr. Der Stand steht bei jedem Land dabei.
+
+Ganz genau vergleichbar sind die Länder trotzdem nicht. In der EU zählen Monatswerte ohne den Strom, den Kraftwerke selbst verbrauchen, Jahreswerte mit. Für die grobe Farbe auf dem Globus macht das wenig aus.
+
+### Was heißt „ohne Kohle, Öl und Gas“?
+
+Sonne, Wind, Wasser, Biomasse und Atomkraft. Beim Betrieb verbrennen sie keine fossilen Rohstoffe. Das heißt nicht, dass sie keine Nachteile haben. Deshalb steht auf der Seite nicht „sauber“, sondern genau, was gezählt wird.
+
+### Wie die Lichtpunkte entstehen
+
+`rasterIn()` geht jedes Land in Zeilen von Süden nach Norden durch. In jeder Zeile sucht es die Stellen, an denen die Grenze gekreuzt wird. Zwischen der ersten und zweiten Kreuzung liegt Land, danach nicht mehr, und so weiter. Zu den Polen hin rücken die Längengrade zusammen, deshalb wird der Abstand dort größer. So liegen die Punkte überall gleich dicht. Die Grafikkarte zeichnet alle Punkte in einem Schritt.
+
+### Umstrittene Grenzen
+
+Die Vorlage zeigt, wer ein Gebiet tatsächlich kontrolliert, und zählt die Krim zu Russland. Ich habe sie der Ukraine zugeordnet, wie es das Völkerrecht und die UN-Vollversammlung sehen. Auf der Seite steht, dass manche Grenzen umstritten sind.
+
+## Die Daten der Deutschlandseite
 
 ### Strom von SMARD
 
@@ -159,10 +196,13 @@ Nachts sind Strahlung und Solarstrom beide 0. Diese Stunden lasse ich beim Vergl
 - **Feste Prüfsummen:** Die Bausteine in den GitHub-Abläufen sind auf einen genauen Stand festgelegt. Eine Versionsnummer allein könnte jemand auf anderen Code umbiegen.
 - **Wenig Rechte:** Nur der Teil, der neue Daten speichert, darf ins Repository schreiben. Dort dürfen Pakete beim Installieren keinen eigenen Code ausführen.
 - **Updates:** Dependabot schlägt einmal im Monat neue Versionen vor, Sicherheitsupdates sofort.
-- **Datenschutz:** Der Browser lädt nur Dateien dieser Seite. SMARD und Open-Meteo erfahren nichts über die Besucher. Cookies gibt es nicht, deshalb auch kein Banner.
+- **Datenschutz:** Der Browser lädt nur Dateien dieser Seite. SMARD, Open-Meteo und Ember erfahren nichts über die Besucher. Cookies gibt es nicht, deshalb auch kein Banner.
 - **Impressum:** Der Link führt zum Portfolio. So steht die Anschrift nur an einer Stelle und nicht im öffentlichen Code.
 
 ## Mögliche Fragen im Gespräch
+
+**Warum ist der Wert für Deutschland auf dem Globus ein anderer als auf der Deutschlandseite?**
+Es sind zwei Quellen. SMARD zählt nur Strom im öffentlichen Netz. Ember rechnet für Deutschland bei Gas und Sonne auch Strom mit, der direkt vor Ort verbraucht wird, zum Beispiel in Fabriken. Das steht in der [Methodik von Ember](https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/ember_electricity_data_methodology.pdf).
 
 **Beweist das, dass Wind die Kohle verdrängt?**
 Nicht allein. Ein Zusammenhang ist noch keine Ursache. Hier gibt es aber eine bekannte Erklärung: An der Strombörse kommt zuerst der billigste Strom zum Zug, und Wind kostet im Betrieb fast nichts.

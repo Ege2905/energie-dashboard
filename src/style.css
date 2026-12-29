@@ -707,3 +707,7 @@ footer {
     grid-column: 1;
   }
 }
+
+.zurueck {
+  padding-block: 0.35rem;
+}
