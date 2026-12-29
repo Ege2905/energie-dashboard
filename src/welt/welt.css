@@ -379,6 +379,126 @@ i.oel { background: var(--oel); }
   background: #0a0c13;
 }
 
+/* ---- Hauptstadt ---- */
+
+#stadt {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+#stadt:active {
+  cursor: grabbing;
+}
+
+#stadt:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--perle);
+}
+
+/* Beim Flug hüllen Wolken alles ein, darunter wechselt das Bild vom Globus zur Stadt. */
+#wolken {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 60%, #e8ecf2, #aebccf);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease-out;
+}
+
+#wolken[data-dicht] {
+  opacity: 1;
+  transition: opacity 0.75s ease-in 0.45s;
+}
+
+#marken {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.schild {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.2rem 0.6rem;
+  background: rgb(10 12 19 / 0.82);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: opacity 0.25s;
+}
+
+.schild i,
+#werke i {
+  display: inline-block;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.45rem;
+}
+
+#stadttafel {
+  width: min(19rem, 36vw);
+  gap: 0.8rem;
+}
+
+#stadtland {
+  margin-top: -0.7rem;
+  color: #c3c4ce;
+}
+
+#werke {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#werke button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.42rem 0.5rem;
+  border-bottom: 1px solid rgb(241 236 226 / 0.08);
+  text-align: left;
+}
+
+#werke button:hover {
+  background: rgb(241 236 226 / 0.08);
+}
+
+#werke button[aria-pressed="true"] {
+  background: rgb(241 236 226 / 0.16);
+}
+
+#werke span {
+  flex: 1;
+}
+
+#werke b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.nebenknopf {
+  text-align: center;
+}
+
+/* Über der hellen Stadt stören Skala, Titel und dunkle Ecken. */
+.welt[data-stadt] :is(.skala, .weltfuss, .weltkopf) {
+  visibility: hidden;
+}
+
+.welt[data-stadt] main::before {
+  display: none;
+}
+
 /* ---- Schmale und niedrige Fenster ---- */
 
 @media (max-width: 44rem), (max-aspect-ratio: 1/1) {
@@ -399,6 +519,28 @@ i.oel { background: var(--oel); }
   /* Der Globus ist dann nur noch oben zu sehen, dort soll keine Schrift liegen. */
   .weltkopf:has(~ main .brett:not([hidden])) > * {
     visibility: hidden;
+  }
+
+  #stadttafel {
+    width: auto;
+    max-height: 46dvh;
+    gap: 0.6rem;
+  }
+
+  #werke {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0.9rem;
+  }
+
+  #werke button {
+    gap: 0.3rem;
+    padding-inline: 0;
+    font-size: 0.9375rem;
+  }
+
+  #werke i {
+    margin-right: 0.15rem;
   }
 
   .weltfuss {

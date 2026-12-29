@@ -4,12 +4,14 @@ import "../style.css";
 import "./welt.css";
 import type { Topology } from "topojson-specification";
 import { prozent } from "../format.ts";
+import { hauptstadtVon } from "../stadt/daten/hauptstaedte.ts";
 import { html } from "../svg.ts";
 import { alsCss, farbeFuer, verlauf } from "./farbe.ts";
 import type { Globus } from "./globus.ts";
 import { leseGrenzen, leseLaender, type Land } from "./karte.ts";
 import { Rollart, Zugtempo } from "./steuerung.ts";
 import { sauberAnteil, type Weltstrom } from "./strom.ts";
+import type { Stadtbesuch } from "./stadt.ts";
 import { suche } from "./suche.ts";
 import { baueTafel } from "./tafel.ts";
 
@@ -17,6 +19,7 @@ const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const leinwand = $<HTMLCanvasElement>("globus");
 
 let globus: Globus | null = null;
+let besuch: Stadtbesuch | null = null;
 let laender: Land[] = [];
 let strom: Weltstrom = { stand: "", laender: {} };
 let gewaehlt: Land | null = null;
@@ -41,7 +44,7 @@ function waehle(land: Land | null, dorthin: boolean) {
   $("tafel").hidden = !land;
   if (land) {
     $("landname").textContent = land.name;
-    $("inhalt").replaceChildren(...baueTafel(land.id, strom.laender[land.id], new Date().getFullYear()));
+    $("inhalt").replaceChildren(...baueTafel(land.id, strom.laender[land.id], new Date().getFullYear(), !!besuch));
     $("tafel").scrollTop = 0;
   }
   history.replaceState(null, "", land ? `#${land.id}` : location.pathname + location.search);
@@ -50,9 +53,62 @@ function waehle(land: Land | null, dorthin: boolean) {
   ordne();
 }
 
-/** Der Link kann auf ein Land zeigen, zum Beispiel `#NOR`. */
-const ausAdresse = () => laender.find((land) => land.id === location.hash.slice(1).toUpperCase()) ?? null;
-addEventListener("hashchange", () => waehle(ausAdresse(), true));
+/** Der Link kann auf ein Land zeigen, zum Beispiel `#NOR`, oder auf seine Hauptstadt: `#NOR/stadt`. */
+function ausAdresse(): { land: Land | null; stadt: boolean } {
+  const [id, mehr] = location.hash.slice(1).split("/");
+  const land = laender.find((l) => l.id === id.toUpperCase()) ?? null;
+  return { land, stadt: mehr === "stadt" && !!land && !!besuch && anteile.has(land.id) && !!hauptstadtVon(land.id) };
+}
+
+function folgeAdresse() {
+  const { land, stadt } = ausAdresse();
+  if (!stadt) {
+    vomGlobus = false;
+    besuch?.verlasse();
+    return waehle(land, true);
+  }
+  if (besuch!.land === land) return;
+  $("tafel").hidden = $("liste").hidden = true;
+  zeigeHinweis(null);
+  besuch!.betritt(land!, strom.laender[land!.id]).catch((fehler: unknown) => {
+    console.warn("Die Stadt kann hier nicht gezeichnet werden.", fehler);
+    besuch = null;
+    waehle(land, true);
+  });
+}
+
+/** Zurück zum Globus. Kam man von dort, geht es wie mit der Zurück-Taste, sonst wäre der Verlauf doppelt. */
+let vomGlobus = false;
+function fliegeAb() {
+  if (vomGlobus) {
+    vomGlobus = false;
+    return history.back();
+  }
+  history.replaceState(null, "", location.hash.split("/")[0]);
+  folgeAdresse();
+}
+
+addEventListener("hashchange", folgeAdresse);
+
+function fliegeHin(land: Land | null) {
+  if (!land || !besuch || !anteile.has(land.id) || !hauptstadtVon(land.id)) return;
+  vomGlobus = true;
+  location.hash = `${land.id}/stadt`;
+}
+$("inhalt").addEventListener("click", (e) => {
+  if ((e.target as Element).closest('a[href$="/stadt"]')) vomGlobus = true;
+});
+
+/** Wer ganz nah am Globus weiter hineinzoomt, fliegt in die Hauptstadt des Landes in der Mitte. */
+let hinein = 0;
+function zoome(faktor: number) {
+  if (!globus || besuch?.land) return;
+  hinein = faktor < 1 && globus.ganzNah ? hinein - Math.log(faktor) : 0;
+  globus.zoome(faktor);
+  if (hinein < 0.9) return;
+  hinein = 0;
+  fliegeHin(globus.mitte);
+}
 
 // ---- Liste und Suche ----
 
@@ -101,7 +157,7 @@ function schliesse() {
   (warListe ? $("listenknopf") : leinwand).focus({ preventScroll: true });
 }
 for (const knopf of document.querySelectorAll("[data-zu]")) knopf.addEventListener("click", schliesse);
-addEventListener("keydown", (e) => e.key === "Escape" && (gewaehlt || !$("liste").hidden) && schliesse());
+addEventListener("keydown", (e) => e.key === "Escape" && (besuch?.land ? fliegeAb() : (gewaehlt || !$("liste").hidden) && schliesse()));
 
 // ---- Maus, Finger und Tasten ----
 
@@ -142,7 +198,7 @@ leinwand.addEventListener("pointermove", (e) => {
   }
   const alt = finger.size === 2 ? spanne() : 0;
   finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (finger.size === 2) return globus?.zoome(alt / Math.max(1, spanne()));
+  if (finger.size === 2) return zoome(alt / Math.max(1, spanne()));
   const [dx, dy] = [e.clientX - vorher.x, e.clientY - vorher.y];
   gezogen += Math.abs(dx) + Math.abs(dy);
   zugtempo.merke(dx, dy, e.timeStamp);
@@ -163,7 +219,7 @@ leinwand.addEventListener("wheel", (e) => {
   if (rollart.erkenne(e) === "drehen") return globus?.drehe(-e.deltaX, -e.deltaY);
   // Manche Mäuse melden Zeilen statt Bildpunkte. Beim Auseinanderziehen zweier Finger sind die Schritte viel kleiner.
   const weit = e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 0.01 : 0.0014);
-  globus?.zoome(Math.exp(Math.max(-0.17, Math.min(0.17, weit))));
+  zoome(Math.exp(Math.max(-0.17, Math.min(0.17, weit))));
 }, { passive: false });
 
 // Safari meldet das Auseinanderziehen auf dem Touchpad mit eigenen Ereignissen. Am iPhone zählen schon die Finger oben.
@@ -172,15 +228,15 @@ for (const art of ["gesturestart", "gesturechange"])
   leinwand.addEventListener(art, (e) => {
     e.preventDefault();
     const { scale } = e as Event & { scale: number };
-    if (art === "gesturechange" && !finger.size) globus?.zoome(spreizung / scale);
+    if (art === "gesturechange" && !finger.size) zoome(spreizung / scale);
     spreizung = scale;
   }, { passive: false });
 
 leinwand.addEventListener("keydown", (e) => {
   const richtung: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   if (e.key in richtung) globus?.drehe(richtung[e.key][0] * 45, richtung[e.key][1] * 45);
-  else if (e.key === "-") globus?.zoome(1.25);
-  else if (e.key === "+") globus?.zoome(0.8);
+  else if (e.key === "-") zoome(1.25);
+  else if (e.key === "+") zoome(0.8);
   else if (e.key === "Enter" && globus) waehle(globus.mitte, true);
   else return;
   e.preventDefault();
@@ -217,13 +273,14 @@ async function starte() {
     const { Globus } = await import("./globus.ts");
     globus = new Globus(leinwand, laender, leseGrenzen(topologie), anteile);
     leinwand.dataset.bereit = "";
+    besuch = new (await import("./stadt.ts")).Stadtbesuch(globus);
+    besuch.beiAbflug = fliegeAb;
   } catch (fehler) {
     // Ohne WebGL bleibt die Liste, darin steht alles.
     console.warn("Der Globus kann hier nicht gezeichnet werden.", fehler);
     leinwand.hidden = true;
     melde("Der Globus braucht WebGL 2. Alle Zahlen stehen unter „Alle Länder“.");
   }
-  const land = ausAdresse();
-  if (land) waehle(land, true);
+  if (ausAdresse().land) folgeAdresse();
 }
 void starte();
