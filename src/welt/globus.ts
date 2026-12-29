@@ -29,6 +29,8 @@ export class Globus {
   private versatz = { x: 0, y: 0, zx: 0, zy: 0 };
   private dreht = true;
   private hoch = 0;
+  /** Abstand vor dem Flug in eine Stadt. */
+  private vorher = 3;
   private letzte = 0;
   private ruhig = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -98,6 +100,30 @@ export class Globus {
   /** Hellt das Land unter der Maus auf. */
   zeige(land: Land | null) {
     this.uniforms.uZeigt.value = land ? this.laender.indexOf(land) : -1;
+  }
+
+  /** Stürzt auf ein Land zu, bis nur noch Wolken zu sehen sind. */
+  tauche(land: Land) {
+    this.vorher = this.zielabstand;
+    this.waehle(land, true);
+    this.zielabstand = 1.12;
+    this.rueckeZurSeite(0, 0);
+  }
+
+  /** Steigt nach dem Besuch in einer Stadt wieder auf. */
+  taucheAuf() {
+    this.abstand = 1.2;
+    this.zielabstand = Math.max(this.vorher, 1.9);
+  }
+
+  /** Solange eine Stadt zu sehen ist, muss die Grafikkarte den Globus nicht zeichnen. */
+  pausiere(still: boolean) {
+    this.renderer.setAnimationLoop(still ? null : (zeit) => this.zeichne(zeit));
+  }
+
+  /** Näher geht es nicht. */
+  get ganzNah(): boolean {
+    return this.zielabstand <= NAH + 0.001;
   }
 
   rueckeZurSeite(x: number, y: number) {

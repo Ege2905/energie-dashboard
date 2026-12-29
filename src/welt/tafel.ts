@@ -1,4 +1,5 @@
 import { eine, ganz, prozent } from "../format.ts";
+import { hauptstadtVon } from "../stadt/daten/hauptstaedte.ts";
 import { html, svg } from "../svg.ts";
 import { alsCss, farbeFuer } from "./farbe.ts";
 import { quellen, sauberAnteil, summe, type Landstrom } from "./strom.ts";
@@ -11,8 +12,8 @@ const menge = (twh: number) => (twh >= 10 ? ganz(twh) : eine(twh));
 /** Winzige Anteile sollen nicht wie null aussehen. */
 const anteilText = (anteil: number) => (anteil > 0 && anteil < 0.005 ? "< 1 %" : prozent(anteil));
 
-/** Was in der Tafel zu einem Land steht. */
-export function baueTafel(id: string, strom: Landstrom | undefined, jahrHeute: number): Node[] {
+/** Was in der Tafel zu einem Land steht. `mitStadt` zeigt den Knopf zum Flug in die Hauptstadt. */
+export function baueTafel(id: string, strom: Landstrom | undefined, jahrHeute: number, mitStadt = false): Node[] {
   if (!strom) return [html("p", {}, "Für dieses Land gibt es keine Daten.")];
   const { twh } = strom;
   const alles = summe(twh);
@@ -22,6 +23,9 @@ export function baueTafel(id: string, strom: Landstrom | undefined, jahrHeute: n
   const zahl = html("strong", {}, prozent(sauber));
   zahl.style.color = alsCss(farbeFuer(sauber));
   const teile: Node[] = [html("p", { class: "landzahl" }, zahl, html("span", {}, "des Stroms entstehen ohne Kohle, Öl und Gas."))];
+
+  const stadt = hauptstadtVon(id);
+  if (stadt && mitStadt) teile.push(html("a", { class: "flugknopf", href: `#${id}/stadt` }, `Nach ${stadt.name} fliegen`));
 
   const balken = html("div", { class: "weltbalken", "aria-hidden": "true" });
   for (const q of reihe) {
@@ -40,7 +44,7 @@ export function baueTafel(id: string, strom: Landstrom | undefined, jahrHeute: n
   const zeit = strom.von === strom.bis ? `Jahr ${strom.bis}` : `${zeitraumText(strom.von)} bis ${zeitraumText(strom.bis)}`;
   const alt = jahrHeute - Number(strom.bis.slice(0, 4)) > 2 ? " Neuere Daten gibt es nicht." : "";
   teile.push(html("p", { class: "leise" }, `${zeit}.${alt}`));
-  if (id === "DEU") teile.push(html("a", { class: "flugknopf", href: "./deutschland/" }, "Deutschland Stunde für Stunde"));
+  if (id === "DEU") teile.push(html("a", { class: stadt && mitStadt ? "nebenknopf" : "flugknopf", href: "./deutschland/" }, "Deutschland Stunde für Stunde"));
   return teile;
 }
 

@@ -2,7 +2,7 @@
 
 ## In 30 Sekunden
 
-Die Startseite ist ein Globus. Jedes Land leuchtet je nachdem, wie viel Strom dort ohne Kohle, Öl und Gas entsteht. Von Deutschland aus kommt man zu einer zweiten Seite, die Stunde für Stunde zeigt, woher der Strom kommt und wie das Wetter ihn verändert. Viermal am Tag holt ein Skript bei GitHub neue Daten, prüft sie und speichert sie als Dateien. Die Webseite liest nur diese Dateien. Deshalb braucht sie keinen eigenen Server, kostet nichts und läuft weiter, wenn eine Quelle ausfällt.
+Die Startseite ist ein Globus. Jedes Land leuchtet je nachdem, wie viel Strom dort ohne Kohle, Öl und Gas entsteht. Von dort fliegt man in 194 Hauptstädte, neben denen passende Kraftwerke stehen. Von Deutschland aus kommt man außerdem zu einer zweiten Seite, die Stunde für Stunde zeigt, woher der Strom kommt und wie das Wetter ihn verändert. Viermal am Tag holt ein Skript bei GitHub neue Daten, prüft sie und speichert sie als Dateien. Die Webseite liest nur diese Dateien. Deshalb braucht sie keinen eigenen Server, kostet nichts und läuft weiter, wenn eine Quelle ausfällt.
 
 Im Hintergrund der Deutschlandseite liegt eine 3D-Landschaft. Scrollen bewegt die Kamera, und die Daten steuern Wind, Sonne, Wolken, Regen, Schnee und Dampf.
 
@@ -55,6 +55,18 @@ Der Ordner `src/daten` zeichnet nichts. Das Skript bei GitHub und die Webseite b
 | `src/welt/steuerung.ts` | Schwung, und ob gerade ein Mausrad oder ein Touchpad benutzt wird |
 | `src/welt/tafel.ts`, `suche.ts` | Tafel zu einem Land und Suche |
 | `src/welt/main.ts` | Verbindet alles mit Maus, Fingern und Tasten |
+| `src/welt/stadt.ts` | Flug in eine Hauptstadt und zurück, Tafel und Schilder |
+
+### Die Hauptstädte
+
+| Datei in `src/stadt` | Aufgabe |
+|---|---|
+| `daten/hauptstaedte.ts` | Welche Hauptstadt zu welchem Land gehört |
+| `kraftwerke.ts` | Macht aus dem Strommix Kraftwerke und baut sie |
+| `standorte.ts` | Sucht freie Plätze, die man von vorn sieht |
+| `rotoren.ts`, `dampf.ts` | Windräder drehen sich, Kühltürme dampfen |
+| `bodenszene.ts`, `stadtwelt.ts` | Setzen die Stadt zusammen, bewegen die Kamera und zeichnen |
+| `wahrzeichen`, `leben` | Die Städte selbst, dazu Boote, Menschen und Fahrzeuge |
 
 ## Der Globus
 
@@ -75,6 +87,22 @@ Sonne, Wind, Wasser, Biomasse und Atomkraft. Beim Betrieb verbrennen sie keine f
 ### Wie die Lichtpunkte entstehen
 
 `rasterIn()` geht jedes Land in Zeilen von Süden nach Norden durch. In jeder Zeile sucht es die Stellen, an denen die Grenze gekreuzt wird. Zwischen der ersten und zweiten Kreuzung liegt Land, danach nicht mehr, und so weiter. Zu den Polen hin rücken die Längengrade zusammen, deshalb wird der Abstand dort größer. So liegen die Punkte überall gleich dicht. Die Grafikkarte zeichnet alle Punkte in einem Schritt.
+
+### Die Kraftwerke an den Hauptstädten
+
+Die Städte stammen aus meinem anderen Projekt GLBES. Hier habe ich nur die Hauptstädte übernommen, acht neu gebaut und das Wetter weggelassen. Es ist immer schönes Wetter, damit man die Kraftwerke gut sieht.
+
+1. `planeAnlagen()` macht aus Prozenten eine Bauliste. Ein Windrad und ein Solarfeld stehen für je 2 Prozent. Andere Kraftwerke stehen für höchstens 25 Prozent: Bei 60 Prozent Kohle sind es drei. Unter 1 Prozent wird nichts gebaut.
+2. `findePlaetze()` sucht für jedes Kraftwerk einen Platz. Er darf kein Haus treffen und das Wahrzeichen nicht verdecken, und man muss ihn von vorn sehen. Gibt es keinen guten Platz, wird es kleiner gebaut.
+3. Bei Städten im Meer bekommt jedes Kraftwerk eine kleine Insel.
+
+Die Tests bauen alle 194 Städte einmal für den Rechner und einmal für das Handy. Sie schlagen an, wenn irgendwo eine Quelle keinen Platz findet.
+
+Das Bild steht für das ganze Land. Neben Paris gibt es kein Kernkraftwerk mitten in der Stadt. Deshalb steht der Hinweis direkt in der Tafel. Dampf heißt auch nicht Schmutz: Aus Kühltürmen kommt Wasserdampf, bei Atomkraft genauso wie bei Kohle.
+
+Elf kleine Gebiete wie Aruba oder Guam haben Stromdaten, aber keine eigene Stadt. Dort fehlt der Knopf. Bei Israel, Palästina und Bolivien zeige ich die Stadt, in der die Regierung sitzt. Das ist keine Aussage dazu, wem eine Stadt gehört.
+
+Der Code der Städte wird erst beim ersten Flug geladen. Unter den Wolken wechselt das Bild vom Globus zur Stadt, danach ruht der Globus. So zeichnet die Grafikkarte immer nur eines von beiden.
 
 ### Umstrittene Grenzen
 

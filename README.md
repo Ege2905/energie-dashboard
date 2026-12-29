@@ -15,7 +15,8 @@ Es gibt keinen eigenen Server. Ein Skript holt die Daten viermal am Tag bei GitH
 - 205 Länder und Gebiete mit Strommix, dazu eine Liste mit Suche
 - Die letzten zwölf Monate, wo es Monatswerte gibt, sonst das letzte verfügbare Jahr
 - Drehen mit Schwung, zoomen mit Mausrad, Touchpad oder zwei Fingern, auch mit der Tastatur
-- Links auf ein Land, zum Beispiel `#NOR` für Norwegen
+- Von 194 Ländern aus in die Hauptstadt fliegen. Dort stehen die Kraftwerke, die zum Strommix des Landes passen
+- Links auf ein Land oder seine Hauptstadt, zum Beispiel `#NOR` und `#NOR/stadt` für Norwegen
 
 ## Das kann die Deutschlandseite
 
@@ -64,6 +65,7 @@ Wie das Programm funktioniert, steht in [`docs/ERKLAERUNG.md`](docs/ERKLAERUNG.m
 
 - Auf dem Globus zählt, was ein Land selbst erzeugt, nicht, was es einführt. Monatswerte sind oft vorläufig, und kleine Anlagen können darin fehlen. Monats- und Jahreswerte zählt Ember etwas unterschiedlich.
 - Nicht alle Länder haben denselben Stand. Er steht bei jedem Land dabei, bei der Ukraine ist es das Jahr 2022.
+- Die Kraftwerke an den Hauptstädten zeigen den Strommix des ganzen Landes. An dieser Stelle stehen sie in Wirklichkeit nicht. Quellen unter 1 Prozent fehlen im Bild.
 - Die Landschaft ist ein Bild zu den Daten, keine Simulation und kein echter Ort.
 - Sie braucht WebGL 2. Fehlt es, bleibt ein ruhiger Farbverlauf, und alle Diagramme funktionieren weiter. Auf langsamen Geräten wird das Bild automatisch unschärfer.
 - Wer im System weniger Bewegung eingestellt hat, sieht feste Bilder statt des Flugs.

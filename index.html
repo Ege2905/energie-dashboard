@@ -10,6 +10,9 @@
   </head>
   <body class="welt">
     <canvas id="globus" tabindex="0" role="application" aria-label="Globus. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, Enter für das Land in der Mitte."></canvas>
+    <canvas id="stadt" tabindex="0" role="application" aria-label="Hauptstadt mit Kraftwerken. Pfeiltasten zum Umsehen, Plus und Minus zum Zoomen." hidden></canvas>
+    <div id="wolken" aria-hidden="true"></div>
+    <div id="marken" aria-hidden="true" hidden></div>
 
     <header class="weltkopf">
       <div>
@@ -38,6 +41,17 @@
           <button type="button" class="zu" data-zu aria-label="Schließen">×</button>
         </div>
         <div id="inhalt"></div>
+      </aside>
+
+      <aside id="stadttafel" class="brett" aria-labelledby="stadtname" hidden>
+        <div class="brettkopf">
+          <h2 id="stadtname" tabindex="-1"></h2>
+          <button type="button" class="zu" aria-label="Zurück zum Globus">×</button>
+        </div>
+        <p id="stadtland"></p>
+        <ul id="werke"></ul>
+        <p class="leise">Die Kraftwerke zeigen den Strommix des ganzen Landes. In Wirklichkeit stehen sie nicht alle neben der Hauptstadt.</p>
+        <button type="button" id="abflug" class="flugknopf">Zurück zum Globus</button>
       </aside>
 
       <div id="skala" class="skala" hidden>
