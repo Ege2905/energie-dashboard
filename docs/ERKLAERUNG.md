@@ -76,7 +76,7 @@ Sie wird mit three.js in jedem Moment neu gezeichnet. Es gibt keine Fotos, Video
 1. `kapitel.ts` rechnet aus, wie weit jedes Kapitel gescrollt ist. Daraus wird eine Zahl von 0 bis 4, die Stelle.
 2. In `fahrt.ts` stehen zwölf Haltepunkte. Jeder sagt, wo die Kamera steht, wohin sie schaut und wie Sonne und Wolken aussehen.
 3. Zwischen den Haltepunkten rechnet `poseAn()` weiche Kurven, sonst würde die Kamera an jedem Punkt rucken.
-4. Die Fahrt läuft dem Scrollen mit Schwung hinterher und rollt gut eine Sekunde weich aus. `gleite()` rechnet das wie eine Feder, die nicht nachwippt. Kamera, Texte und Kurven nehmen denselben Wert, deshalb bleiben sie zusammen. Wer im System weniger Bewegung eingestellt hat, bekommt keinen Schwung.
+4. Die Fahrt läuft dem Scrollen mit Schwung hinterher und rollt knapp zwei Sekunden weich aus. `gleite()` rechnet das wie eine Feder, die nicht nachwippt. Kamera, Texte und Kurven nehmen denselben Wert, deshalb bleiben sie zusammen. Wer im System weniger Bewegung eingestellt hat, bekommt keinen Schwung.
 
 Die Seite scrollt dabei ganz normal. Ich fange das Scrollen nicht ab.
 

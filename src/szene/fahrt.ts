@@ -31,8 +31,8 @@ const halte: Halt[] = [
 
 const alsZahlen = (p: Pose) => [...p.ort, ...p.ziel, p.sonne, p.richtung, p.decke];
 
-/** Je kleiner, desto länger läuft die Fahrt nach dem Scrollen aus. Bei 3,2 ist sie nach gut einer Sekunde fast da. */
-const ZUG = 3.2;
+/** Je kleiner, desto länger läuft die Fahrt nach dem Scrollen aus. Bei 2 ist sie nach knapp zwei Sekunden fast da. */
+const ZUG = 2;
 
 export type Lauf = { ort: number; tempo: number };
 
