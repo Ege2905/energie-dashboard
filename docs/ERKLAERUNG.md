@@ -54,6 +54,7 @@ Der Ordner `src/daten` zeichnet nichts. Das Skript bei GitHub und die Webseite b
 | `src/welt/farbe.ts` | Farbskala von Orange nach Türkis |
 | `src/welt/steuerung.ts` | Schwung, und ob gerade ein Mausrad oder ein Touchpad benutzt wird |
 | `src/welt/tafel.ts`, `suche.ts` | Tafel zu einem Land und Suche |
+| `src/welt/sprache.ts`, `englisch.ts` | Deutsch oder Englisch, Namen der Länder und Städte |
 | `src/welt/main.ts` | Verbindet alles mit Maus, Fingern und Tasten |
 | `src/welt/stadt.ts` | Flug in eine Hauptstadt und zurück, Tafel und Schilder |
 
@@ -103,6 +104,12 @@ Das Bild steht für das ganze Land. Neben Paris gibt es kein Kernkraftwerk mitte
 Elf kleine Gebiete wie Aruba oder Guam haben Stromdaten, aber keine eigene Stadt. Dort fehlt der Knopf. Bei Israel, Palästina und Bolivien zeige ich die Stadt, in der die Regierung sitzt. Das ist keine Aussage dazu, wem eine Stadt gehört.
 
 Der Code der Städte wird erst beim ersten Flug geladen. Unter den Wolken wechselt das Bild vom Globus zur Stadt, danach ruht der Globus. So zeichnet die Grafikkarte immer nur eines von beiden.
+
+### Zwei Sprachen
+
+Im Code stehen beide Sprachen direkt nebeneinander: `t("Anteil", "Share")`. Was fest in `index.html` steht, hat seine Übersetzung als `data-en` gleich dabei. So sieht man beim Ändern sofort, dass es zwei Texte sind, und ein Test meldet, wenn eine Übersetzung fehlt.
+
+Steht Deutsch im Browser an erster Stelle, erscheint die Seite deutsch, sonst englisch. Wer selbst wechselt, bekommt `?lang=en` oder `?lang=de` in die Adresse. Ich speichere die Wahl absichtlich nicht im Browser, denn so bleibt die Seite ganz ohne gespeicherte Daten. Die Suche findet Länder immer in beiden Sprachen.
 
 ### Umstrittene Grenzen
 

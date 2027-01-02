@@ -3,12 +3,12 @@ import "@fontsource-variable/hanken-grotesk";
 import "../style.css";
 import "./welt.css";
 import type { Topology } from "topojson-specification";
-import { prozent } from "../format.ts";
 import { hauptstadtVon } from "../stadt/daten/hauptstaedte.ts";
 import { html } from "../svg.ts";
 import { alsCss, farbeFuer, verlauf } from "./farbe.ts";
 import type { Globus } from "./globus.ts";
 import { leseGrenzen, leseLaender, type Land } from "./karte.ts";
+import { gebiet, landnamen, prozent, sprache, t, uebersetzeSeite } from "./sprache.ts";
 import { Rollart, Zugtempo } from "./steuerung.ts";
 import { sauberAnteil, type Weltstrom } from "./strom.ts";
 import type { Stadtbesuch } from "./stadt.ts";
@@ -20,10 +20,20 @@ const leinwand = $<HTMLCanvasElement>("globus");
 
 let globus: Globus | null = null;
 let besuch: Stadtbesuch | null = null;
-let laender: Land[] = [];
+let laender: (Land & { auch: string })[] = [];
 let strom: Weltstrom = { stand: "", laender: {} };
 let gewaehlt: Land | null = null;
 const anteile = new Map<string, number>();
+
+// ---- Sprache ----
+
+uebersetzeSeite();
+/** Wechselt die Sprache und bleibt beim selben Land. */
+const sprachknopf = $<HTMLAnchorElement>("sprache");
+sprachknopf.addEventListener("click", () => {
+  sprachknopf.href = `?lang=${sprache === "de" ? "en" : "de"}${location.hash}`;
+});
+sprachknopf.href = `?lang=${sprache === "de" ? "en" : "de"}`;
 
 // ---- Land wählen ----
 
@@ -139,7 +149,7 @@ function zeigeTreffer() {
       return html("li", {}, knopf);
     }),
   );
-  if (!treffer.length) $("treffer").append(html("li", { class: "leise" }, "Kein Land gefunden."));
+  if (!treffer.length) $("treffer").append(html("li", { class: "leise" }, t("Kein Land gefunden.", "No country found.")));
 }
 
 $("listenknopf").addEventListener("click", () => {
@@ -178,7 +188,7 @@ function zeigeHinweis(land: Land | null, x = 0, y = 0) {
   globus?.zeige(land);
   if (!land) return;
   const anteil = anteile.get(land.id);
-  hinweis.textContent = `${land.name} · ${anteil === undefined ? "keine Daten" : prozent(anteil)}`;
+  hinweis.textContent = `${land.name} · ${anteil === undefined ? t("keine Daten", "no data") : prozent(anteil)}`;
   // Am rechten Rand steht der Hinweis links von der Maus.
   hinweis.style.transform = `translate(${x}px, ${y}px) translate(${x > innerWidth - 240 ? "calc(-100% - 14px)" : "14px"}, 14px)`;
 }
@@ -262,11 +272,12 @@ async function starte() {
     [strom, topologie] = await Promise.all([lade<Weltstrom>("./daten/welt.json"), lade<Topology>("./karte/laender.json")]);
   } catch (fehler) {
     console.warn(fehler);
-    return melde("Die Daten konnten nicht geladen werden. Bitte lade die Seite neu.");
+    return melde(t("Die Daten konnten nicht geladen werden. Bitte lade die Seite neu.", "The data could not be loaded. Please reload the page."));
   }
-  laender = leseLaender(topologie);
+  laender = leseLaender(topologie).map((land) => ({ ...land, ...landnamen(land.id, land.name) }));
   for (const [id, land] of Object.entries(strom.laender)) anteile.set(id, sauberAnteil(land.twh));
-  $("stand").textContent = `Stand ${new Date(strom.stand).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`;
+  const stand = new Date(strom.stand).toLocaleDateString(gebiet, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  for (const e of document.querySelectorAll(".stand")) e.textContent = stand;
   $("farbband").style.background = verlauf;
   $("skala").hidden = false;
   try {
@@ -279,7 +290,7 @@ async function starte() {
     // Ohne WebGL bleibt die Liste, darin steht alles.
     console.warn("Der Globus kann hier nicht gezeichnet werden.", fehler);
     leinwand.hidden = true;
-    melde("Der Globus braucht WebGL 2. Alle Zahlen stehen unter „Alle Länder“.");
+    melde(t("Der Globus braucht WebGL 2. Alle Zahlen stehen unter „Alle Länder“.", "The globe needs WebGL 2. You can find all figures under “All countries”."));
   }
   if (ausAdresse().land) folgeAdresse();
 }

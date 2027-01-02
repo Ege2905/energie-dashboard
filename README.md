@@ -16,6 +16,7 @@ Es gibt keinen eigenen Server. Ein Skript holt die Daten viermal am Tag bei GitH
 - Die letzten zwölf Monate, wo es Monatswerte gibt, sonst das letzte verfügbare Jahr
 - Drehen mit Schwung, zoomen mit Mausrad, Touchpad oder zwei Fingern, auch mit der Tastatur
 - Von 194 Ländern aus in die Hauptstadt fliegen. Dort stehen die Kraftwerke, die zum Strommix des Landes passen
+- Auf Deutsch und Englisch, je nach Browser oder mit `?lang=de` und `?lang=en`. Die Deutschlandseite gibt es nur auf Deutsch
 - Links auf ein Land oder seine Hauptstadt, zum Beispiel `#NOR` und `#NOR/stadt` für Norwegen
 
 ## Das kann die Deutschlandseite

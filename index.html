@@ -4,41 +4,47 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#07080d" />
-    <meta name="description" content="Ein Globus aus Licht zeigt, woraus jedes Land der Welt seinen Strom macht." />
+    <meta name="description" content="Ein Globus aus Licht zeigt, woraus jedes Land der Welt seinen Strom macht."
+      data-en-content="A globe of light shows how every country in the world makes its electricity." />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <title>Energie – der Strom der Welt</title>
+    <title data-en="Energy – the world’s electricity">Energie – der Strom der Welt</title>
   </head>
   <body class="welt">
-    <canvas id="globus" tabindex="0" role="application" aria-label="Globus. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, Enter für das Land in der Mitte."></canvas>
-    <canvas id="stadt" tabindex="0" role="application" aria-label="Hauptstadt mit Kraftwerken. Pfeiltasten zum Umsehen, Plus und Minus zum Zoomen." hidden></canvas>
+    <canvas id="globus" tabindex="0" role="application" aria-label="Globus. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, Enter für das Land in der Mitte." data-en-aria-label="Globe. Arrow keys to turn, plus and minus to zoom, Enter for the country in the centre."></canvas>
+    <canvas id="stadt" tabindex="0" role="application" aria-label="Hauptstadt mit Kraftwerken. Pfeiltasten zum Umsehen, Plus und Minus zum Zoomen." data-en-aria-label="Capital city with power plants. Arrow keys to look around, plus and minus to zoom." hidden></canvas>
     <div id="wolken" aria-hidden="true"></div>
     <div id="marken" aria-hidden="true" hidden></div>
 
     <header class="weltkopf">
       <div>
-        <h1>Energie</h1>
-        <p>Woraus die Welt ihren Strom macht</p>
+        <h1 data-en="Energy">Energie</h1>
+        <p data-en="How the world makes its electricity">Woraus die Welt ihren Strom macht</p>
       </div>
-      <button type="button" id="listenknopf" aria-expanded="false" aria-controls="liste">Alle Länder</button>
+      <nav>
+        <a id="sprache" href="?lang=en">
+          <span data-nur="de" lang="en" aria-label="English">EN</span><span data-nur="en" lang="de" aria-label="Deutsch" hidden>DE</span>
+        </a>
+        <button type="button" id="listenknopf" aria-expanded="false" aria-controls="liste" data-en="All countries">Alle Länder</button>
+      </nav>
     </header>
 
     <main>
       <p id="hinweis" class="hinweis" aria-hidden="true" hidden></p>
       <p id="meldung" class="weltmeldung" role="alert" hidden></p>
 
-      <aside id="liste" class="brett" aria-label="Alle Länder" hidden>
+      <aside id="liste" class="brett" aria-label="Alle Länder" data-en-aria-label="All countries" hidden>
         <div class="brettkopf">
-          <input id="suche" type="search" placeholder="Land suchen" aria-label="Land suchen" autocomplete="off" />
-          <button type="button" class="zu" data-zu aria-label="Schließen">×</button>
+          <input id="suche" type="search" placeholder="Land suchen" data-en-placeholder="Search for a country" aria-label="Land suchen" data-en-aria-label="Search for a country" autocomplete="off" />
+          <button type="button" class="zu" data-zu aria-label="Schließen" data-en-aria-label="Close">×</button>
         </div>
-        <p class="leise">Anteil ohne Kohle, Öl und Gas</p>
+        <p class="leise" data-en="Share without coal, oil and gas">Anteil ohne Kohle, Öl und Gas</p>
         <ul id="treffer"></ul>
       </aside>
 
       <aside id="tafel" class="brett" aria-labelledby="landname" hidden>
         <div class="brettkopf">
           <h2 id="landname" tabindex="-1"></h2>
-          <button type="button" class="zu" data-zu aria-label="Schließen">×</button>
+          <button type="button" class="zu" data-zu aria-label="Schließen" data-en-aria-label="Close">×</button>
         </div>
         <div id="inhalt"></div>
       </aside>
@@ -46,28 +52,28 @@
       <aside id="stadttafel" class="brett" aria-labelledby="stadtname" hidden>
         <div class="brettkopf">
           <h2 id="stadtname" tabindex="-1"></h2>
-          <button type="button" class="zu" aria-label="Zurück zum Globus">×</button>
+          <button type="button" class="zu" aria-label="Zurück zum Globus" data-en-aria-label="Back to the globe">×</button>
         </div>
         <p id="stadtland"></p>
         <ul id="werke"></ul>
-        <p class="leise">Die Kraftwerke zeigen den Strommix des ganzen Landes. In Wirklichkeit stehen sie nicht alle neben der Hauptstadt.</p>
-        <button type="button" id="abflug" class="flugknopf">Zurück zum Globus</button>
+        <p class="leise" data-en="The power plants show the electricity mix of the whole country. In reality they are not all next to the capital.">Die Kraftwerke zeigen den Strommix des ganzen Landes. In Wirklichkeit stehen sie nicht alle neben der Hauptstadt.</p>
+        <button type="button" id="abflug" class="flugknopf" data-en="Back to the globe">Zurück zum Globus</button>
       </aside>
 
       <div id="skala" class="skala" hidden>
-        <p>Strom ohne Kohle, Öl und Gas</p>
+        <p data-en="Electricity without coal, oil and gas">Strom ohne Kohle, Öl und Gas</p>
         <div id="farbband"></div>
-        <p class="enden"><span>0 %</span><span>50 %</span><span>100 %</span></p>
+        <p class="enden"><span data-en="0%">0 %</span><span data-en="50%">50 %</span><span data-en="100%">100 %</span></p>
       </div>
     </main>
 
     <footer class="weltfuss">
       <details>
-        <summary>Quellen und Infos</summary>
-        <div>
+        <summary data-en="Sources and info">Quellen und Infos</summary>
+        <div data-nur="de">
           <p>
             Daten: <a href="https://ember-energy.org/data/electricity-data-explorer/">Ember</a>,
-            <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, <span id="stand"></span>. Bearbeitet: Quellen zu
+            <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, Stand <span class="stand"></span>. Bearbeitet: Quellen zu
             acht Gruppen addiert, zwölf Monate zusammengezählt, Anteile berechnet.
           </p>
           <p>
@@ -82,6 +88,25 @@
             Ein Projekt von <a href="https://ege-dugan.vercel.app/">Ege Dugan</a>.
             <a href="https://github.com/Ege2905/energie-dashboard">Code auf GitHub</a>,
             <a href="https://ege-dugan.vercel.app/impressum">Impressum</a>, <a href="./datenschutz/">Datenschutz</a>.
+          </p>
+        </div>
+        <div data-nur="en" lang="en" hidden>
+          <p>
+            Data: <a href="https://ember-energy.org/data/electricity-data-explorer/">Ember</a>,
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, as of <span class="stand"></span>. Modified: sources added up
+            into eight groups, twelve months added together, shares calculated.
+          </p>
+          <p>
+            Without coal, oil and gas means solar, wind, hydro, biomass and nuclear. The figures count what a country generates itself, not
+            what it imports. Monthly values are often provisional and may leave out small plants.
+          </p>
+          <p>
+            Borders: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, simplified and edited. Some of them are disputed.
+          </p>
+          <p>
+            A project by <a href="https://ege-dugan.vercel.app/">Ege Dugan</a>.
+            <a href="https://github.com/Ege2905/energie-dashboard">Code on GitHub</a>,
+            <a href="https://ege-dugan.vercel.app/impressum">Legal notice (in German)</a>, <a href="./privacy/">Privacy</a>.
           </p>
         </div>
       </details>

@@ -1,10 +1,10 @@
-import { prozent } from "../format.ts";
 import type { Marke } from "../stadt/kraftwerke.ts";
 import type { Stadtwelt } from "../stadt/stadtwelt.ts";
 import { hauptstadtVon } from "../stadt/daten/hauptstaedte.ts";
 import { html } from "../svg.ts";
 import type { Globus } from "./globus.ts";
 import type { Land } from "./karte.ts";
+import { prozent, quellname, stadtname } from "./sprache.ts";
 import { summe, type Landstrom } from "./strom.ts";
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -85,15 +85,14 @@ export class Stadtbesuch {
 
   private fuelleTafel(land: Land) {
     const { marken } = this.welt!.boden;
-    $("stadtname").textContent = hauptstadtVon(land.id)!.name;
+    $("stadtname").textContent = stadtname(land.id, hauptstadtVon(land.id)!.name);
     $("stadtland").textContent = land.name;
-    const text = (anteil: number) => prozent(anteil);
     $("werke").replaceChildren(...marken.map((marke) => {
-      const knopf = html("button", { type: "button", "aria-pressed": "false" }, html("i", { class: marke.quelle }), html("span", {}, marke.name), html("b", {}, text(marke.anteil)));
+      const knopf = html("button", { type: "button", "aria-pressed": "false" }, html("i", { class: marke.quelle }), html("span", {}, quellname(marke.quelle)), html("b", {}, prozent(marke.anteil)));
       knopf.addEventListener("click", () => this.zeige(knopf.getAttribute("aria-pressed") === "true" ? null : marke));
       return html("li", {}, knopf);
     }));
-    this.schilder = marken.map((marke) => ({ marke, breite: 0, schild: html("span", { class: "schild" }, html("i", { class: marke.quelle }), `${marke.name} ${text(marke.anteil)}`) }));
+    this.schilder = marken.map((marke) => ({ marke, breite: 0, schild: html("span", { class: "schild" }, html("i", { class: marke.quelle }), `${quellname(marke.quelle)} ${prozent(marke.anteil)}`) }));
     $("marken").replaceChildren(...this.schilder.map(({ schild }) => schild));
   }
 

@@ -16,10 +16,10 @@ const uhrzeit = deutsch({ hour: "2-digit", minute: "2-digit" });
 
 export const stundeText = (zeit: number) => `${wochentag(zeit)}, ${uhrzeit(zeit)} Uhr`;
 
-const mitStellen = (stellen: number) => {
-  const format = new Intl.NumberFormat("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+export const mitStellen = (stellen: number, gebiet = "de-DE") => {
+  const format = new Intl.NumberFormat(gebiet, { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
   // Aus −0,3 würde sonst „-0“.
-  return (wert: number) => format.format(wert).replace(/^-(?=[0,]+$)/, "").replace("-", "−");
+  return (wert: number) => format.format(wert).replace(/^-(?=[0.,]+$)/, "").replace("-", "−");
 };
 export const ganz = mitStellen(0);
 export const eine = mitStellen(1);
