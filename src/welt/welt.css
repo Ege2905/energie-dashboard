@@ -63,8 +63,13 @@
   color: #c3c4ce;
 }
 
-.weltkopf button {
+.weltkopf nav {
+  display: flex;
   flex: none;
+  gap: 0.5rem;
+}
+
+.weltkopf :is(button, #sprache) {
   padding: 0.6rem 1rem;
   border: 1px solid var(--linie);
   background: rgb(7 8 13 / 0.6);
@@ -72,7 +77,11 @@
   pointer-events: auto;
 }
 
-.weltkopf button:hover,
+#sprache {
+  text-decoration: none;
+}
+
+.weltkopf :is(button, #sprache):hover,
 .weltkopf button[aria-expanded="true"] {
   background: var(--perle);
   color: var(--nacht);

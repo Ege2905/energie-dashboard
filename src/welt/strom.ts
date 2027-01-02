@@ -3,15 +3,15 @@
 export type Quelle = "atom" | "sonne" | "wasser" | "bio" | "wind" | "kohle" | "gas" | "oel";
 
 /** Reihenfolge im Balken: erst alles ohne Kohle, Öl und Gas. Nachbarn sind auch bei Farbenblindheit unterscheidbar. */
-export const quellen: { id: Quelle; name: string; sauber: boolean; beiEmber: string }[] = [
-  { id: "atom", name: "Atomkraft", sauber: true, beiEmber: "Nuclear" },
-  { id: "sonne", name: "Sonne", sauber: true, beiEmber: "Solar" },
-  { id: "wasser", name: "Wasser", sauber: true, beiEmber: "Hydro" },
-  { id: "bio", name: "Bio und andere", sauber: true, beiEmber: "Bioenergy" },
-  { id: "wind", name: "Wind", sauber: true, beiEmber: "Wind" },
-  { id: "kohle", name: "Kohle", sauber: false, beiEmber: "Coal" },
-  { id: "gas", name: "Gas", sauber: false, beiEmber: "Gas" },
-  { id: "oel", name: "Öl und andere", sauber: false, beiEmber: "Other fossil" },
+export const quellen: { id: Quelle; sauber: boolean; beiEmber: string }[] = [
+  { id: "atom", sauber: true, beiEmber: "Nuclear" },
+  { id: "sonne", sauber: true, beiEmber: "Solar" },
+  { id: "wasser", sauber: true, beiEmber: "Hydro" },
+  { id: "bio", sauber: true, beiEmber: "Bioenergy" },
+  { id: "wind", sauber: true, beiEmber: "Wind" },
+  { id: "kohle", sauber: false, beiEmber: "Coal" },
+  { id: "gas", sauber: false, beiEmber: "Gas" },
+  { id: "oel", sauber: false, beiEmber: "Other fossil" },
 ];
 
 /** Strom in Terawattstunden, in der Reihenfolge von `quellen`. */

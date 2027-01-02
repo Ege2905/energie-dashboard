@@ -8,7 +8,7 @@ import { findePlaetze, Hoehenkarte, INSELHOEHE, verdeckt, type Ausschnitt, type 
 import { beton, fenster, glas, licht, matt, stahl, strahler, type Bau, type Farbe, type Stoff } from "./wahrzeichen/bau.ts";
 
 /** Das Schild an einem Kraftwerk. */
-export type Marke = { quelle: Quelle; name: string; anteil: number; mitte: Vector3; oben: Vector3; radius: number };
+export type Marke = { quelle: Quelle; anteil: number; mitte: Vector3; oben: Vector3; radius: number };
 type Anlage = { quelle: Quelle; /** Zahl der Windräder oder Solarfelder, sonst 1. */ stueck: number; radius: number; hoch: number };
 
 /** Kleinere Anteile bekommen kein Kraftwerk, sie stehen nur in der Tafel. */
@@ -236,7 +236,7 @@ export function baueKraftwerke(b: Bau, stadt: Hauptstadt, anteile: number[], aug
     for (const f of neu) dampf.push({ x: platz.x + (f.x - platz.x) * mass, y: platz.y + (f.y - platz.y) * mass, z: platz.z + (f.z - platz.z) * mass, breit: f.breit * mass, lang: f.lang * mass, hell: f.hell });
     if (marken.has(quelle)) continue;
     marken.set(quelle, {
-      quelle, name: quellen.find(({ id }) => id === quelle)!.name, anteil: anteilVon(quelle), radius: platz.radius,
+      quelle, anteil: anteilVon(quelle), radius: platz.radius,
       mitte: new Vector3(platz.x, platz.y + platz.hoch * 0.4, platz.z), oben: new Vector3(platz.x, platz.y + platz.hoch + 14, platz.z),
     });
   }
